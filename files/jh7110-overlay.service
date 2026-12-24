@@ -1,0 +1,17 @@
+# Installed by jh7110-smooth-video-ubuntu
+[Unit]
+Description=Display driver with a video plane for the JH7110
+Documentation=https://github.com/jtpsinc/jh7110-smooth-video-ubuntu-24.04
+# Only on the kernel that the driver was built for (%v is the running one)
+ConditionPathExists=/lib/modules/%v/updates/jh7110-overlay/jh7110-display.ko
+After=systemd-udev-trigger.service
+Before=display-manager.service lightdm.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/lib/jh7110-overlay/take-screen
+TimeoutStartSec=60
+
+[Install]
+WantedBy=graphical.target

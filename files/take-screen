@@ -1,0 +1,40 @@
+#!/bin/bash
+# Give the screen to the display driver with the video plane, before the desktop starts.
+# Installed by jh7110-smooth-video-ubuntu and run by jh7110-overlay.service.
+#
+# The kernel has its own display driver built in, and that one has the screen first. If anything
+# is in the way, it keeps the screen or gets it back: the desktop then starts as usual, only
+# without the video plane.
+set -u
+DEV=29400000.display
+OLD=/sys/bus/platform/drivers/verisilicon-dc
+NEW=/sys/bus/platform/drivers/jh7110-display
+CARD=/dev/dri/by-path/platform-$DEV-card
+
+# until <command ...>: wait up to 10 seconds until the command succeeds
+until_ok() { local i; for i in $(seq 50); do "$@" && return 0; sleep 0.2; done; return 1; }
+# The name in /dev/dri/by-path belongs to the driver that has the screen now
+card_ready() { local c; c=$(ls -d "$1/$DEV"/drm/card* 2>/dev/null | head -n 1); [ -n "$c" ] && [ "$(readlink -f "$CARD")" = "/dev/dri/${c##*/}" ]; }
+keep() { echo "$1. The kernel's own display driver keeps the screen, without the video plane."; exit 1; }
+back() {
+  echo "$1. Going back to the kernel's own display driver, without the video plane."
+  [ ! -e "$NEW/$DEV" ] || echo "$DEV" > "$NEW/unbind"
+  echo "$DEV" > "$OLD/bind"
+  until_ok card_ready "$OLD" || echo "That didn't work either."
+  exit 1
+}
+
+if card_ready "$NEW"; then echo "The driver with the video plane has the screen already."; exit 0; fi
+until_ok card_ready "$OLD" || keep "The display isn't ready"
+# Loaded first, so that a driver that can't be loaded changes nothing
+modprobe jh7110-display || keep "The driver can't be loaded"
+# Taking the screen away from a running program could crash the kernel
+users=$(find /proc/[0-9]*/fd -lname "$(readlink -f "$CARD")" 2>/dev/null | cut -d/ -f3 | sort -un)
+if [ -n "$users" ]; then
+  keep "The screen is in use by $(for p in $users; do cat "/proc/$p/comm" 2>/dev/null; done | sort -u | tr '\n' ' ' | sed 's/ $//')"
+fi
+
+echo "$DEV" > "$OLD/unbind" || keep "The kernel's own driver doesn't give the screen away"
+echo "$DEV" > "$NEW/bind" || back "The driver doesn't start"
+until_ok card_ready "$NEW" || back "The driver started, but there is no screen"
+echo "The driver with the video plane has the screen."

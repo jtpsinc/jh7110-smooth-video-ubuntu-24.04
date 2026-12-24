@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Smooth video player
+GenericName=Video player
+Comment=Play videos with the JH7110's video hardware (mpv)
+Icon=mpv
+TryExec=mpv
+Exec=/usr/local/bin/jh7110-play --player-operation-mode=pseudo-gui -- %U
+Terminal=false
+Categories=AudioVideo;Video;Player;
+MimeType=video/mp4;video/x-m4v;video/quicktime;video/x-matroska;video/webm;video/mpeg;video/mp2t;video/x-msvideo;video/x-flv;video/3gpp;video/ogg;
+StartupWMClass=mpv

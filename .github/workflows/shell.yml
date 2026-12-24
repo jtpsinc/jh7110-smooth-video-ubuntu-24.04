@@ -1,0 +1,41 @@
+name: Checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  scripts:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check shell syntax and run ShellCheck
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' file; do
+            case "$(head -n 1 "$file")" in
+              '#!/bin/sh'*) lang=sh ;;
+              '#!'*bash*) lang=bash ;;
+              *) [[ $file == *.sh ]] || continue; lang=bash ;;
+            esac
+            echo "Checking $file"
+            "$lang" -n "$file"
+            shellcheck --shell="$lang" --severity=error "$file"
+          done < <(git ls-files -z '*.sh' 'files/*')
+  parts:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test the timing and the copying without the board
+        shell: bash
+        run: |
+          set -euo pipefail
+          gcc -O2 -Wall -Ixdriver tests/pace-test.c xdriver/jh7110_pace.c -lm -o pace-test
+          gcc -O1 -g -fsanitize=address,undefined -Wall -Ixdriver tests/copy-test.c xdriver/jh7110_copy.c -lpthread -o copy-test
+          gcc -O1 -g -fsanitize=thread -Wall -Ixdriver tests/copy-test.c xdriver/jh7110_copy.c -lpthread -o copy-test-threads
+          ./pace-test
+          ./copy-test 1000
+          ./copy-test-threads 1000

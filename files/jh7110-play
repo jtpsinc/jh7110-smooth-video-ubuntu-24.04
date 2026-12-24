@@ -1,0 +1,9 @@
+#!/bin/sh
+# Play videos with the hardware decoder on the display controller's video plane.
+#   jh7110-play [mpv options] file ...
+# Installed by jh7110-smooth-video-ubuntu. This is mpv with the right settings; your own mpv
+# settings and keys work as usual.
+#   --vo=xv,   X video first, mpv's usual ways if there is none
+#   the script chooses how much video memory the decoder gets
+exec mpv --vo=xv, --hwdec=v4l2m2m-copy --msg-level=vo/xv=error \
+  --script=/usr/local/lib/jh7110-overlay/buffers.lua "$@"
