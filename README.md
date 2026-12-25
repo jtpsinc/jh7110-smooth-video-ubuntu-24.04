@@ -162,6 +162,9 @@ window has a key colour, so other windows cover the video as usual.
   SD card often fails in the boot ROM.
 - [jh7110-hdmi-ubuntu-24.04](https://github.com/jtpsinc/jh7110-hdmi-ubuntu-24.04) has the HDMI kernel
   with sound that all of this started with.
+- Separate experiments for this board run small programs on the chip's other two cores, next to Linux:
+  [jh7110-fifth-core-ubuntu-24.04](https://github.com/jtpsinc/jh7110-fifth-core-ubuntu-24.04) and
+  [jh7110-sixth-core-ubuntu-24.04](https://github.com/jtpsinc/jh7110-sixth-core-ubuntu-24.04).
 
 ## Credits
 
